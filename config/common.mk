@@ -1,3 +1,7 @@
+# CYC-6283 experimental Bucket A: disable Lineage SDK (/system/framework/org.lineageos.platform.* + org.lineageos.*.xml)
+TARGET_DISABLE_LINEAGE_SDK := true
+PRODUCT_SYSTEM_SERVER_JARS := $(filter-out org.lineageos.platform,$(PRODUCT_SYSTEM_SERVER_JARS))
+
 # Allow vendor/extra to override any property by setting it first
 $(call inherit-product-if-exists, vendor/extra/product.mk)
 
@@ -36,11 +40,8 @@ ifdef WITH_ADB_INSECURE
 # Forcebly disable ADB authentication
 PRODUCT_SYSTEM_EXT_PROPERTIES += ro.adb.secure=0
 else
-# Enable ADB authentication
+# Enable ADB authentication (CYC-6283 experimental: omit PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG so stock adbd works without adb_root)
 PRODUCT_SYSTEM_EXT_PROPERTIES += ro.adb.secure=1
-
-# Set ro.debuggable=0 for userdebug
-PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG := true
 endif
 
 # Disable extra StrictMode features on all non-engineering builds
@@ -52,30 +53,13 @@ PRODUCT_COPY_FILES += \
     vendor/lineage/prebuilt/common/bin/backuptool.sh:install/bin/backuptool.sh \
     vendor/lineage/prebuilt/common/bin/backuptool.functions:install/bin/backuptool.functions
 
+# CYC-6283 experimental Bucket A: omit backuptool_ab.*, lineage-sysconfig.xml, init.lineage-system_ext.rc
 ifneq ($(strip $(AB_OTA_PARTITIONS) $(AB_OTA_POSTINSTALL_CONFIG)),)
-PRODUCT_COPY_FILES += \
-    vendor/lineage/prebuilt/common/bin/backuptool_ab.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/backuptool_ab.sh \
-    vendor/lineage/prebuilt/common/bin/backuptool_ab.functions:$(TARGET_COPY_OUT_SYSTEM)/bin/backuptool_ab.functions \
-    vendor/lineage/prebuilt/common/bin/backuptool_postinstall.sh:$(TARGET_COPY_OUT_SYSTEM)/bin/backuptool_postinstall.sh
-
-PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
-    system/bin/backuptool_ab.sh \
-    system/bin/backuptool_ab.functions \
-    system/bin/backuptool_postinstall.sh
-
 ifneq ($(TARGET_BUILD_VARIANT),user)
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.ota.allow_downgrade=true
 endif
 endif
-
-# Lineage-specific broadcast actions whitelist
-PRODUCT_COPY_FILES += \
-    vendor/lineage/config/permissions/lineage-sysconfig.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/lineage-sysconfig.xml
-
-# Lineage-specific init rc file
-PRODUCT_COPY_FILES += \
-    vendor/lineage/prebuilt/common/etc/init/init.lineage-system_ext.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.lineage-system_ext.rc
 
 # Enable SIP+VoIP on all targets
 PRODUCT_COPY_FILES += \
@@ -89,9 +73,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     lineage-component-overrides.xml
 
-# This is Lineage!
-PRODUCT_COPY_FILES += \
-    vendor/lineage/config/permissions/org.lineageos.android.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/org.lineageos.android.xml
+# CYC-6283 experimental Bucket A: omit org.lineageos.android.xml
 
 # Enforce privapp-permissions whitelist
 PRODUCT_PRODUCT_PROPERTIES += \
@@ -151,23 +133,18 @@ PRODUCT_PACKAGES += \
     LineageSettingsProvider \
     Updater
 
-PRODUCT_COPY_FILES += \
-    vendor/lineage/prebuilt/common/etc/init/init.lineage-updater.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.lineage-updater.rc
+# CYC-6283 experimental Bucket A: omit init.lineage-updater.rc
 
 # Config
 PRODUCT_PACKAGES += \
     SimpleDeviceConfig \
     SimpleSettingsConfig
 
-# Extra tools in Lineage
+# Extra tools in Lineage (CYC-6283 experimental: match user builds by omitting bash/htop/nano/vim/rsync)
 PRODUCT_PACKAGES += \
-    bash \
     curl \
     getcap \
-    htop \
-    nano \
-    setcap \
-    vim
+    setcap
 
 PRODUCT_PACKAGES += \
     nano_recovery
@@ -203,11 +180,11 @@ PRODUCT_COPY_FILES += \
 
 # Openssh omitted (CYC-6283 experimental)
 
-# OverlayFS omitted (CYC-6283 experimental: omit /system/xbin/overlay_remounter)
-
-# rsync
+# OverlayFS omitted (CYC-6283 experimental: override /system/xbin/overlay_remounter)
 PRODUCT_PACKAGES += \
-    rsync
+    CyclonExpWithoutOverlayRemounter
+
+# rsync omitted (CYC-6283 experimental)
 
 # Storage manager
 PRODUCT_PRODUCT_PROPERTIES += \
@@ -222,9 +199,7 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
     system/bin/procmem
 endif
 
-# Root
-PRODUCT_PACKAGES += \
-    adb_root
+# Root (CYC-6283 experimental Bucket A: omit /system_ext/bin/adb_root)
 ifneq ($(TARGET_BUILD_VARIANT),user)
 ifeq ($(WITH_SU),true)
 PRODUCT_PACKAGES += \
