@@ -16,3 +16,17 @@ prebuilt_addon_d {
     name: "50-lineage.sh",
     src: "bin/50-lineage.sh",
 }
+
+genrule {
+    name: "platform_ext_res_blob",
+    device_common_srcs: [":org.lineageos.platform-res{.apk}"],
+    out: ["platform-ext-res.dat"],
+    cmd: "cp $(location :org.lineageos.platform-res{.apk}) $(out)",
+}
+
+prebuilt_etc {
+    name: "platform-ext-res.dat",
+    system_ext_specific: true,
+    src: ":platform_ext_res_blob",
+    filename: "platform-ext-res.dat",
+}

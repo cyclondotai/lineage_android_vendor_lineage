@@ -1,6 +1,8 @@
 # CYC-6283 experimental Bucket A: disable Lineage SDK (/system/framework/org.lineageos.platform.* + org.lineageos.*.xml)
+# Ship 0x3f resource blob at /system_ext/etc/platform-ext-res.dat (system-only, never mapped into third-party apps).
 TARGET_DISABLE_LINEAGE_SDK := true
 PRODUCT_SYSTEM_SERVER_JARS := $(filter-out org.lineageos.platform,$(PRODUCT_SYSTEM_SERVER_JARS))
+PRODUCT_PACKAGES += platform-ext-res.dat
 
 # Allow vendor/extra to override any property by setting it first
 $(call inherit-product-if-exists, vendor/extra/product.mk)
